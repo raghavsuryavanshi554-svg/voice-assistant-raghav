@@ -1,0 +1,15 @@
+# Core brain (Claude API) — needed for open-ended conversation
+anthropic>=0.40.0
+
+# Voice input (microphone -> text)
+SpeechRecognition>=3.10.0
+PyAudio>=0.2.14
+
+# Voice output (text -> speech, works offline)
+pyttsx3>=2.90
+
+# Weather + Wikipedia skills
+requests>=2.31.0
+
+# Optional: screenshot skill
+# pyautogui>=0.9.54
