@@ -19,7 +19,12 @@ def main() -> int:
     parser.add_argument(
         "--once",
         metavar="COMMAND",
-        help="Ek command chala kar exit ho jaiye, e.g. --once 'time kya hua'",
+        action="append",
+        help=(
+            "Bina kuch type kiye ek command chala kar exit ho jaiye, e.g. "
+            "--once 'time kya hua'. Kai baar de sakte hain. Jahan keyboard input "
+            "support nahi hota (online compiler, Colab) wahan yahi tarika hai."
+        ),
     )
     args = parser.parse_args()
 
@@ -28,7 +33,8 @@ def main() -> int:
 
     if args.once:
         assistant = Assistant(config, text_mode=True)
-        assistant.handle(args.once)
+        for command in args.once:
+            assistant.handle(command)
         return 0
 
     Assistant(config, text_mode=args.text).run()

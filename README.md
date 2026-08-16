@@ -111,6 +111,20 @@ brew install portaudio && pip install pyaudio
 sudo apt install python3-pyaudio portaudio19-dev
 ```
 
+**"Input not supported" / "input is not supported" aa raha hai** — matlab jahan
+aap chala rahe hain wahan keyboard input allowed nahi hai (online compiler,
+Jupyter/Colab cell, ya bina terminal ke run karna). Assistant ab crash nahi karta,
+seedha ye rasta batata hai:
+
+```bash
+python run.py --once "time kya hua"                    # ek command
+python run.py --once "help" --once "mere kaam batao"   # kai commands
+printf 'time kya hua\nhelp\n' | python run.py --text   # commands pipe karke
+```
+
+Poora voice wala experience (mic + awaaz) sirf apne laptop ke asli terminal par
+milega — browser wale Python runners mic aur speaker use nahi kar sakte.
+
 **Mic kaam nahi kar raha** — pehle `python run.py --text` chala kar dekhiye ki
 baaki assistant theek hai. Phir OS settings mein microphone permission check
 kijiye (macOS: System Settings → Privacy & Security → Microphone).
@@ -132,8 +146,9 @@ space to nahi hai? Key `sk-ant-` se shuru honi chahiye.
 python -m unittest discover -s tests
 ```
 
-17 tests — command routing, calculator safety, notes/tasks, Wikipedia aur weather
-parsing, aur Claude brain ka error handling. Na mic chahiye, na API key, na internet.
+22 tests — command routing, calculator safety, notes/tasks, Wikipedia aur weather
+parsing, input/mic fallback, aur Claude brain ka error handling. Na mic chahiye,
+na API key, na internet.
 
 ---
 

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import sys
+import time
+
 from . import skills
 from .brain import Brain
 from .config import Config
@@ -11,6 +14,36 @@ NOT_HEARD = [
     "Maine kuch suna nahi, dobara boliye.",
     "Aawaz clear nahi aayi, phir se boliye.",
 ]
+
+# Online compilers, notebooks aur CI mein keyboard input nahi hota — waha
+# crash karne ke bajaye ye rasta batate hain.
+INPUT_UNSUPPORTED_HINT = """Is jagah keyboard se type karna support nahi hai
+(online compiler, Jupyter/Colab cell, ya bina terminal ke chalane par aisa hota hai).
+
+Aise chalaiye:
+  python run.py --once "time kya hua"      # ek command chala kar exit
+  echo "help" | python run.py --text       # commands pipe kar dijiye
+  python run.py                            # apne laptop ke terminal par, mic ke saath"""
+
+# Mic tuta ho to listen() turant None deta hai. Itni baar aisa hone par
+# hum text mode par chale jaate hain, warna loop khaali ghoomta rehta hai.
+MAX_INSTANT_MIC_FAILURES = 5
+INSTANT_FAILURE_SECONDS = 1.0
+
+
+class InputUnavailable(RuntimeError):
+    """Raised when stdin exists but this environment refuses interactive input."""
+
+
+def stdin_can_be_read() -> bool:
+    """True when sys.stdin is at least present and open."""
+    stream = sys.stdin
+    if stream is None or getattr(stream, "closed", False):
+        return False
+    try:
+        return stream.readable()
+    except Exception:
+        return False
 
 
 class Assistant:
@@ -41,13 +74,37 @@ class Assistant:
 
     def get_input(self) -> str | None:
         if self.text_mode:
-            try:
-                typed = input("🧑 ").strip()
-            except (EOFError, KeyboardInterrupt):
-                print()
-                return "exit"
-            return typed or None
+            return self.read_typed()
         return self.listener.listen() if self.listener else None
+
+    def read_typed(self) -> str | None:
+        """One line from the keyboard (or a pipe). Raises InputUnavailable if
+        this environment does not allow reading stdin at all."""
+        if not stdin_can_be_read():
+            raise InputUnavailable("sys.stdin is closed — input() yahan chal hi nahi sakta.")
+        try:
+            typed = input("🧑 ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return "exit"
+        except Exception as exc:
+            # Colab: StdinNotImplementedError. Online runners: "input not
+            # supported". Detached process: RuntimeError("lost sys.stdin").
+            raise InputUnavailable(f"{type(exc).__name__}: {exc}") from exc
+        return typed or None
+
+    def fall_back_to_text(self) -> bool:
+        """Mic dead mid-run: switch to typing if possible. False = stop."""
+        self.respond("Mic se kuch aa nahi raha.")
+        self._misses = 0
+        if not stdin_can_be_read():
+            print("[mic] Text mode bhi yahan nahi chalega.")
+            print(INPUT_UNSUPPORTED_HINT)
+            return False
+        print("[mic] Text mode par switch kar raha hoon (type karke baat kijiye).\n")
+        self.text_mode = True
+        self.listener = None
+        return True
 
     # -- wake word ---------------------------------------------------------
 
@@ -80,6 +137,10 @@ class Assistant:
     def run(self) -> None:
         self._print_banner()
 
+        if self.text_mode and not stdin_can_be_read():
+            print(INPUT_UNSUPPORTED_HINT)
+            return
+
         if self.listener is not None:
             self.listener.calibrate()
 
@@ -88,19 +149,37 @@ class Assistant:
             "Boliye, kya kaam hai?"
         )
 
+        instant_failures = 0
+
         while True:
+            started = time.monotonic()
             try:
                 text = self.get_input()
             except KeyboardInterrupt:
                 print()
                 self.respond("Band kar raha hoon. Bye!")
                 return
+            except InputUnavailable as exc:
+                print(f"\n[input] {exc}")
+                print(INPUT_UNSUPPORTED_HINT)
+                return
 
             if not text:
                 self._misses += 1
                 if self._misses % 3 == 0 and not self.text_mode:
                     self.respond(NOT_HEARD[self._misses // 3 % len(NOT_HEARD)])
+
+                # Chup rehna normal hai (listen() timeout leta hai), par turant
+                # None aana matlab mic hi nahi chal raha.
+                if not self.text_mode and time.monotonic() - started < INSTANT_FAILURE_SECONDS:
+                    instant_failures += 1
+                    if instant_failures >= MAX_INSTANT_MIC_FAILURES and not self.fall_back_to_text():
+                        return
+                else:
+                    instant_failures = 0
                 continue
+
+            instant_failures = 0
 
             self._misses = 0
             command = self.apply_wake_word(text)
