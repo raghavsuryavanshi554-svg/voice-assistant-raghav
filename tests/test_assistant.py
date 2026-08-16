@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from assistant import skills  # noqa: E402
+from assistant.app import Assistant, InputUnavailable  # noqa: E402
 from assistant.brain import Brain  # noqa: E402
 from assistant.config import Config  # noqa: E402
 
@@ -90,6 +91,70 @@ class RoutingTests(unittest.TestCase):
         self.reply("arijit singh ka gaana chalao")
         self.assertIn("youtube.com/results", browser.call_args[0][0])
         self.assertIn("arijit+singh", browser.call_args[0][0])
+
+
+class InputTests(unittest.TestCase):
+    """The assistant must survive environments where typing is not allowed."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.config = make_config(Path(self._tmp.name))
+        self.assistant = Assistant(self.config, text_mode=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_unsupported_input_stops_instead_of_crashing(self):
+        """Colab / online compilers raise on input() — that must not escape run()."""
+
+        class StdinNotImplementedError(Exception):
+            pass
+
+        with patch("builtins.input", side_effect=StdinNotImplementedError("input not supported")):
+            with self.assertRaises(InputUnavailable):
+                self.assistant.read_typed()
+            self.assistant.run()  # must return cleanly, not raise
+
+    def test_closed_stdin_is_reported_before_the_loop(self):
+        with patch("assistant.app.sys.stdin", None):
+            with self.assertRaises(InputUnavailable):
+                self.assistant.read_typed()
+            self.assistant.run()
+
+    def test_piped_commands_still_work(self):
+        with patch("builtins.input", side_effect=["time kya hua", EOFError()]):
+            self.assistant.run()
+
+    def test_eof_ends_the_session(self):
+        with patch("builtins.input", side_effect=EOFError()):
+            self.assertEqual(self.assistant.read_typed(), "exit")
+
+    def test_text_mode_is_silent_by_default(self):
+        self.assertIsNone(self.assistant.speaker)
+
+    def test_speak_flag_gives_text_mode_a_voice(self):
+        """Speakers but no mic: type the command, hear the answer."""
+        assistant = Assistant(self.config, text_mode=True, speak=True)
+        self.assertIsNotNone(assistant.speaker)
+
+        assistant.speaker = MagicMock()
+        assistant.handle("time kya hua")
+        assistant.speaker.say.assert_called_once()
+        self.assertIn("ho rahe hain", assistant.speaker.say.call_args[0][0])
+
+    def test_dead_mic_falls_back_to_text_instead_of_spinning(self):
+        """listen() returning None instantly = broken mic, not silence."""
+        assistant = Assistant(self.config, text_mode=True)
+        listener = MagicMock()
+        listener.listen.return_value = None
+        assistant.text_mode = False
+        assistant.listener = listener
+
+        with patch("builtins.input", side_effect=["exit"]):
+            assistant.run()
+
+        self.assertTrue(assistant.text_mode)
+        self.assertLess(listener.listen.call_count, 10)
 
 
 class WikipediaTests(unittest.TestCase):
