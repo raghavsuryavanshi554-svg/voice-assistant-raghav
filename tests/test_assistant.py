@@ -129,6 +129,19 @@ class InputTests(unittest.TestCase):
         with patch("builtins.input", side_effect=EOFError()):
             self.assertEqual(self.assistant.read_typed(), "exit")
 
+    def test_text_mode_is_silent_by_default(self):
+        self.assertIsNone(self.assistant.speaker)
+
+    def test_speak_flag_gives_text_mode_a_voice(self):
+        """Speakers but no mic: type the command, hear the answer."""
+        assistant = Assistant(self.config, text_mode=True, speak=True)
+        self.assertIsNotNone(assistant.speaker)
+
+        assistant.speaker = MagicMock()
+        assistant.handle("time kya hua")
+        assistant.speaker.say.assert_called_once()
+        self.assertIn("ho rahe hain", assistant.speaker.say.call_args[0][0])
+
     def test_dead_mic_falls_back_to_text_instead_of_spinning(self):
         """listen() returning None instantly = broken mic, not silence."""
         assistant = Assistant(self.config, text_mode=True)

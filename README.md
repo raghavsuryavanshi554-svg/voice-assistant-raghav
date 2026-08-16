@@ -42,8 +42,12 @@ Ab bas boliye: **"Mitra, aaj ka mausam batao"**
 
 ```bash
 python run.py --text                    # type karke baat kijiye
+python run.py --text --speak            # type kijiye, jawab awaaz mein suniye
 python run.py --once "time kya hua"     # ek command chala kar exit
 ```
+
+`--speak` un machines ke liye hai jinke paas **speaker hain par mic nahi** —
+aadha voice experience: likh kar poochhiye, sun kar jawab paiye.
 
 Ye mode tab kaam aata hai jab mic setup mein dikkat ho — pehle text mode se
 confirm kar lijiye ki baaki sab theek hai.

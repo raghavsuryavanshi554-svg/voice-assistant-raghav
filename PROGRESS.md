@@ -16,6 +16,11 @@ sab context wapas aa jayega.
    nahi hota (online compiler, Colab, bina terminal ke), wahan ab crash nahi hota
    (branch: `claude/input-not-supported-error-rwc3ua`, PR #1)
 3. **Raghav ke laptop par chal gaya** — text mode mein, 16 Aug 2026 ko ✅
+4. **Saare packages install ho gaye** — `requests`, `anthropic`, `SpeechRecognition`,
+   `PyAudio`, `pyttsx3` (Python 3.13 par sab ready-made wheels se, koi compiler nahi laga)
+5. **`--speak` option add hua** — Raghav ke paas **mic nahi hai**, par speaker hain.
+   Isliye ab text mode mein bhi jawab awaaz mein sunai de sakta hai:
+   `python run.py --text --speak`
 
 ---
 
@@ -56,29 +61,25 @@ cd $HOME\Desktop; Invoke-WebRequest "https://github.com/raghavsuryavanshi554-svg
 
 Priority ke hisaab se:
 
-### 1. Mausam + Wikipedia chalu karna (sabse aasan, 30 second)
-```powershell
-pip install requests
-```
+### 1. ~~Packages install~~ — HO GAYA ✅
 
 ### 2. Claude brain chalu karna (khule sawaalon ke jawab ke liye)
-```powershell
-pip install anthropic
-```
-Phir key chahiye — https://console.anthropic.com/settings/keys se lekar:
+
+`anthropic` package lag chuka hai, ab sirf key baaki hai —
+https://console.anthropic.com/settings/keys se lekar (dhyan: Claude Pro
+subscription se alag cheez hai, ismein apne credits daalne padte hain):
 ```powershell
 copy .env.example .env
 notepad .env        # ANTHROPIC_API_KEY= ke aage key paste karke save
 ```
 
-### 3. Mic se bolna + assistant ki awaaz (sabse mushkil wala)
-```powershell
-pip install SpeechRecognition pyttsx3
-pip install pyaudio
-```
-PyAudio Python 3.13 par fail ho sakta hai. Fail ho to Claude ko bata dijiye —
-pipwin / pre-built wheel / Python 3.12 wale raste hain.
-Sab install hone ke baad: `python run.py` (bina `--text` ke)
+### 3. Mic ka intezaam (ruka hua — hardware chahiye)
+
+Raghav ke paas abhi **mic nahi hai**. Software poori tarah taiyar hai —
+jis din koi bhi mic lagega (earphone wala mic, USB mic, ya webcam),
+`python run.py` seedha chal jayega, kuch install nahi karna padega.
+
+Tab tak: `python run.py --text --speak` — likhiye, aur jawab awaaz mein suniye.
 
 ### 4. Ho sake to
 - Git install karna (https://git-scm.com/downloads) — phir ZIP ki zarurat nahi

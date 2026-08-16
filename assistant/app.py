@@ -47,10 +47,13 @@ def stdin_can_be_read() -> bool:
 
 
 class Assistant:
-    def __init__(self, config: Config, text_mode: bool = False) -> None:
+    def __init__(self, config: Config, text_mode: bool = False, speak: bool | None = None) -> None:
         self.config = config
         self.text_mode = text_mode
-        self.speaker = Speaker(config) if not text_mode else None
+        # Voice mode always speaks. Text mode stays silent unless --speak is
+        # given — handy on a machine with speakers but no microphone.
+        self._speak_requested = speak
+        self.speaker = Speaker(config) if (not text_mode if speak is None else speak) else None
         self.brain = Brain(config)
         self.listener: Listener | None = None
         self._misses = 0
@@ -62,7 +65,8 @@ class Assistant:
                 print(f"[mic] {exc}")
                 print("[mic] Text mode par switch kar raha hoon (type karke baat kijiye).\n")
                 self.text_mode = True
-                self.speaker = None
+                if not speak:
+                    self.speaker = None
 
     # -- I/O ---------------------------------------------------------------
 
@@ -97,6 +101,8 @@ class Assistant:
         """Mic dead mid-run: switch to typing if possible. False = stop."""
         self.respond("Mic se kuch aa nahi raha.")
         self._misses = 0
+        if not self._speak_requested:
+            self.speaker = None
         if not stdin_can_be_read():
             print("[mic] Text mode bhi yahan nahi chalega.")
             print(INPUT_UNSUPPORTED_HINT)
