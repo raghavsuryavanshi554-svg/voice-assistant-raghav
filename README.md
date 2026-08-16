@@ -14,6 +14,10 @@ Do tarah ke commands samajhta hai:
 
 ---
 
+> **Windows par?** Folder mein `Mitra-chalao.bat` par double-click kar dijiye —
+> kuch type karne ki zarurat nahi. Roz ke istemaal ki poori guide:
+> [`KAISE-CHALAYEN.md`](KAISE-CHALAYEN.md)
+
 ## ⚡ Quick start
 
 ```bash

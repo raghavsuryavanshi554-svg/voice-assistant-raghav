@@ -20,7 +20,28 @@ sab context wapas aa jayega.
    `PyAudio`, `pyttsx3` (Python 3.13 par sab ready-made wheels se, koi compiler nahi laga)
 5. **`--speak` option add hua** — Raghav ke paas **mic nahi hai**, par speaker hain.
    Isliye ab text mode mein bhi jawab awaaz mein sunai de sakta hai:
-   `python run.py --text --speak`
+   `python run.py --text --speak` — laptop par test ho gaya, awaaz aa rahi hai ✅
+6. **Double-click wali launcher files ban gayin** — `Mitra-chalao.bat` aur
+   `Mitra-mic-se-chalao.bat`. Ab PowerShell ki zarurat nahi.
+7. **`KAISE-CHALAYEN.md` bani** — roz ke istemaal ki poori guide, commands ki
+   list aur troubleshooting ke saath.
+
+## 📋 Aaj ki baat-cheet ka nichod (16 Aug 2026)
+
+Kya-kya hua, order mein:
+
+1. "Input not supported" wala bug fix hua (`assistant/app.py`), 5 naye tests
+2. Code laptop par utara — **Git install nahi tha**, isliye ZIP + `Invoke-WebRequest`
+   wala rasta apnaya (yahi aage bhi use karna hai)
+3. Beech mein ye galtiyan hui thi, aage dhyan rakhna:
+   - PowerShell ki jagah Python shell / galat window mein paste karna
+   - `C:\Windows\system32` se command chalana (folder mein `cd` karna zaroori)
+   - Assistant ke `🧑` prompt par `pip install` likh dena (pehle `bye`)
+   - Do lines ek saath paste hone se jud jana (**ek line, ek Enter**)
+4. `pip install -r requirements.txt` chal gaya — PyAudio ka Python 3.13 wheel
+   maujood hai, koi compiler nahi laga
+5. Mic nahi hai ye pata chala → `--speak` option banaya (likhiye, jawab suniye)
+6. Claude brain ke liye API key ka step bacha hai (paise ka faisla Raghav ka)
 
 ---
 
@@ -33,12 +54,19 @@ sab context wapas aa jayega.
 | Git | **install nahi hai** — isliye ZIP download karke laaye the |
 | Notes/tasks kahan save hote hain | `C:\Users\pc\.voice-assistant-raghav\` |
 
-### Chalane ka tarika (PowerShell mein)
+### Chalane ka tarika
+
+**Roz ke liye:** folder mein `Mitra-chalao.bat` par double-click. Bas.
+(Mic aane par: `Mitra-mic-se-chalao.bat`)
+
+PowerShell se:
 
 ```powershell
 cd $HOME\Desktop\mitra\voice-assistant-raghav-claude-input-not-supported-error-rwc3ua
-python run.py --text
+python run.py --text --speak
 ```
+
+Roz ke istemaal ki poori guide: **`KAISE-CHALAYEN.md`**
 
 ### Naya code laptop par lana ho (git ke bina)
 
@@ -100,6 +128,9 @@ Tab tak: `python run.py --text --speak` — likhiye, aur jawab awaaz mein suniye
 ## 🗂️ Code kahan kya hai
 
 ```
+Mitra-chalao.bat        # double-click karke chalaiye (text + awaaz)
+Mitra-mic-se-chalao.bat # double-click, mic wala mode
+KAISE-CHALAYEN.md       # roz ke istemaal ki guide
 run.py                  # entry point — --text, --speak, --once
 assistant/
   config.py             # settings + .env loader

@@ -2,7 +2,8 @@
 
 Read `PROGRESS.md` first — it records where the project stands, what runs on
 Raghav's machine, and what the next steps are. Update it whenever a step is
-finished so the next session can pick up from there.
+finished so the next session can pick up from there. `KAISE-CHALAYEN.md` is his
+day-to-day usage guide; keep it in sync when the way to run the app changes.
 
 ## Talking to Raghav
 
@@ -19,9 +20,13 @@ finished so the next session can pick up from there.
   ZIP + `Invoke-WebRequest` + `Expand-Archive`, not `git clone`.
 - Local copy:
   `C:\Users\pc\Desktop\mitra\voice-assistant-raghav-claude-input-not-supported-error-rwc3ua`
-- No pip packages installed yet — `python run.py --text` works without any,
+- All packages from `requirements.txt` are installed (Python 3.13 wheels, no
+  compiler needed). `python run.py --text` still works with **zero** packages,
   because `anthropic`, `requests`, `speech_recognition` and `pyttsx3` are all
   imported lazily. Keep it that way: never move those to a top-level import.
+- **No microphone** on his machine, but speakers work — his daily command is
+  `python run.py --text --speak`, usually via the `Mitra-chalao.bat` launcher.
+- `*.bat` files must stay CRLF (`.gitattributes` marks them `-text`).
 
 ## Project
 
