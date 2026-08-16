@@ -100,14 +100,14 @@ Tab tak: `python run.py --text --speak` — likhiye, aur jawab awaaz mein suniye
 ## 🗂️ Code kahan kya hai
 
 ```
-run.py                  # entry point — --text, --once
+run.py                  # entry point — --text, --speak, --once
 assistant/
   config.py             # settings + .env loader
   speech.py             # mic (STT) + awaaz (TTS)
   skills.py             # built-in commands (time, notes, tasks, weather...)
   brain.py              # Claude API + memory
   app.py                # main loop + input/mic fallback (yahin wala fix tha)
-tests/test_assistant.py # 22 offline tests
+tests/test_assistant.py # 24 offline tests
 ```
 
 Tests chalane ke liye: `python -m unittest discover -s tests`
@@ -122,4 +122,5 @@ Tests chalane ke liye: `python -m unittest discover -s tests`
 | `git : not recognized` | Git install nahi hai — ZIP download wala tarika use kiya |
 | `cd` se path nahi mila | `C:\Windows\system32` mein the, Desktop par jaana tha |
 | Do lines jud gayin | PowerShell mein ek baar mein ek hi line paste kijiye |
-| `pip install -r requirements.txt` fail | PyAudio ki wajah se — abhi sirf zaroori packages install karte hain |
+| `pip install -r requirements.txt` | Python 3.13 par bina dikkat chal gaya — PyAudio ka ready-made wheel maujood hai |
+| Assistant ke andar pip command daal di | `🧑` = assistant, `PS C:\...>` = PowerShell. Pehle `bye` likhiye |
